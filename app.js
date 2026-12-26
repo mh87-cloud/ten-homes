@@ -2,6 +2,7 @@
 const $ = s => document.querySelector(s)
 const H = Fire.read(KIBERA), n = H.length, P = Fire.pairs(H, 5), near = Fire.neighbours(n, P)
 const TEN = RESULTS.list, NEW = 100000 // fires from number 100000 on were not used to choose the ten
+const WIND = Fire.windy(n, P, 1) // on a windy day, fire jumps one metre further
 const ROOFS = ['#7b8184', '#898f92', '#969c9e', '#a3a8a9'], FIRE = '#d8330a', SAFE = '#0b47a1', INK = '#221c16'
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 const say = x => x.toLocaleString('en')
@@ -68,24 +69,27 @@ function draw(canvas, wide, { view = ALL, burnt = [], safe = [], at = -1, letter
 
 // ---- 1. The same fire on two maps ----
 
-const pair = [{ map: $('#today'), count: $('#countToday'), safe: [] }, { map: $('#safer'), count: $('#countSafer'), safe: TEN }]
-let burning = [[], []], fireNow = 0
+const pair = [{ map: $('#today'), count: $('#countToday'), average: $('#averageToday'), safe: [] }, { map: $('#safer'), count: $('#countSafer'), average: $('#averageSafer'), safe: TEN }]
+let burning = [[], []], fireNow = 0, wind = false
 function paintPair() {
   pair.forEach((m, k) => { draw(m.map, m.map.parentNode.clientWidth, { burnt: burning[k], safe: m.safe }); m.count.textContent = say(burning[k].length) })
 }
 function play(fire, note) {
   const start = Math.floor(Fire.luck(fire, 1e9) * n), me = ++fireNow, began = performance.now()
   // [building, moment]: a building catches in its own step, a little earlier or later than the others in that step
-  const fires = pair.map(m => Fire.burn(near, start, mask(m.safe), fire).map(([i, step]) => [i, step + Fire.luck(i, fire) * .9]).sort((a, b) => a[1] - b[1]))
+  const fires = pair.map(m => Fire.burn(wind ? WIND : near, start, mask(m.safe), fire).map(([i, step]) => [i, step + Fire.luck(i, fire) * .9]).sort((a, b) => a[1] - b[1]))
   const end = Math.max(...fires.map(f => f[f.length - 1][1]))
   const show = t => { burning = fires.map(f => f.filter(x => x[1] <= t).map(x => x[0])); paintPair() }
   $('#said').textContent = ''
+  pair.forEach((m, k) => { m.average.innerHTML = `${wind ? 'Average on a windy day:' : 'An average test fire burns'} <b>${say(wind ? RESULTS.jumpOne[k] : [RESULTS.none, RESULTS.ten][k])}</b>.` })
   const out = () => {
     const [a, b] = fires.map(f => f.length)
-    $('#said').textContent = `The fire is out. Today it burnt ${say(a)}. ` + (a === b ? 'The ten made no difference to this one. ' : `With the ten protected it burnt ${say(b)}. `) + note
+    const both = `Today it burnt ${say(a)}. ` + (a === b ? 'The ten made no difference to this one. ' : `With the ten protected it burnt ${say(b)}. `)
+    $('#said').textContent = (wind ? 'On a windy day, this fire jumps one metre further. ' : 'The fire is out. ') + both + (wind && fire === RESULTS.fire ? '' : note)
+    $('#wind').textContent = wind ? 'The same fire on a normal day' : 'The same fire on a windy day'
     pair[0].map.setAttribute('aria-label', `Map of the neighbourhood today: ${a} of ${n} buildings burnt`)
     pair[1].map.setAttribute('aria-label', `Map with ten buildings protected: ${b} of ${n} buildings burnt`)
-    $('#start').textContent = 'Same fire again'; $('#other').hidden = false
+    $('#start').textContent = 'Same fire again'; $('#other').hidden = $('#wind').hidden = false
   }
   if (calm.matches) { show(Infinity); return out() }
   requestAnimationFrame(function tick(now) {
@@ -96,6 +100,7 @@ function play(fire, note) {
 }
 let last = [RESULTS.fire, `That is ${say(RESULTS.typical[0] - RESULTS.typical[1])} fewer, the same as in an average fire.`]
 $('#start').onclick = () => play(...last)
+$('#wind').onclick = () => { wind = !wind; play(...last) }
 $('#other').onclick = () => { last = [NEW + Math.floor(Math.random() * RESULTS.fires), 'This fire was picked by chance.']; play(...last) }
 
 // ---- 2. Your turn ----
@@ -136,7 +141,7 @@ function under(x, y) { // the building under the finger, or else the closest one
   return best
 }
 function score() {
-  $('#verdict').textContent = `Burning ${say(RESULTS.fires)} fires with your ten…`; $('#bars').innerHTML = ''; $('#show').hidden = true
+  $('#verdict').textContent = `Burning ${say(RESULTS.fires)} fires with your ten…`; $('#bars').innerHTML = $('#gusts').textContent = ''; $('#show').hidden = true
   const now = mine.join()
   setTimeout(() => {
     const yours = Math.round(Fire.many(n, near, mask(mine), RESULTS.fires, NEW).mean), saved = RESULTS.none - yours
@@ -146,6 +151,10 @@ function score() {
     $('#bars').innerHTML = [['None protected', RESULTS.none], ['Ten picked by chance', RESULTS.chance], ['Your ten', yours], ["This page's ten", RESULTS.ten]]
       .map(([name, x]) => `<li>${name}<span><i style="--part:${x / RESULTS.none}"></i>${say(x)}</span></li>`).join('')
     $('#show').hidden = false; $('#score').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' })
+    setTimeout(() => { // the same ten on a windy day
+      const windy = Math.round(Fire.many(n, WIND, mask(mine), RESULTS.fires, NEW).mean)
+      if (now === mine.join()) $('#gusts').textContent = `On a windy day, an average fire burns ${say(windy)} with your ten, and ${say(RESULTS.jumpOne[1])} with this page's ten.`
+    }, 400)
   }, 40)
 }
 pick.onclick = e => { const b = pick.getBoundingClientRect(), s = b.width / ALL.w; toggle(under((e.clientX - b.left) / s + ALL.x, ALL.y + ALL.h - (e.clientY - b.top) / s)) }

@@ -30,7 +30,7 @@
       <div class="map"><canvas id="today" role="img" aria-label="Map of the neighbourhood today"></canvas><a class="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div>
       <figcaption>
         <p class="count"><b id="countToday">0</b> buildings burnt</p>
-        <p>An average test fire burns <b data-r="none"></b>.</p>
+        <p id="averageToday">An average test fire burns <b data-r="none"></b>.</p>
       </figcaption>
     </figure>
     <figure>
@@ -38,13 +38,13 @@
       <div class="map"><canvas id="safer" role="img" aria-label="Map of the neighbourhood with ten buildings protected"></canvas><a class="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div>
       <figcaption>
         <p class="count"><b id="countSafer">0</b> buildings burnt</p>
-        <p>An average test fire burns <b data-r="ten"></b>.</p>
+        <p id="averageSafer">An average test fire burns <b data-r="ten"></b>.</p>
       </figcaption>
     </figure>
   </div>
-  <div class="after"><p id="said" role="status"></p><button id="other" hidden>Another fire, picked by chance</button></div>
+  <div class="after"><p id="said" role="status"></p><div class="buttons"><button id="wind" hidden>The same fire on a windy day</button><button id="other" hidden>Another fire, picked by chance</button></div></div>
   <div class="two">
-    <p>The map shows <span data-r="buildings"></span> buildings. Each fire starts in one of them, picked by chance, and jumps the gaps between them. Short gaps are easy to jump. Past four metres it stops. Doors and windows are open, and nobody fights the fire. The averages come from <span data-r="fires"></span> fires.</p>
+    <p>The map shows <span data-r="buildings"></span> buildings. Each fire starts in one of them, picked by chance, and jumps the gaps between them. Short gaps are easy to jump. Past four metres it stops. Doors and windows are open, and nobody fights the fire. The averages come from <span data-r="fires"></span> fires. On the windy day, fire jumps one metre further. That metre is an assumption. No real wall is perfect: if protection holds only half the time, the average is <span data-r="half"></span>, not <span data-r="ten"></span>.</p>
     <p>A real example: on 11 and 12 March 2017, fires in Imizamo Yethu, Cape Town, affected 2,194 structures, displaced 9,700 people and killed three. <a href="https://www.capetown.gov.za/media-and-news/out-of-the-ashes-comes-a-far-better-imizamo-yethu/">City of Cape Town</a></p>
   </div>
 </section>
@@ -63,6 +63,7 @@
   <div id="score" hidden>
     <h3 id="verdict" tabindex="-1"></h3>
     <ul class="bars" id="bars"></ul>
+    <p id="gusts" role="status"></p>
     <button id="show">Show this page's ten on the map</button>
   </div>
 </section>
@@ -103,23 +104,26 @@
   <div class="two">
     <div>
       <table>
-        <caption>Buildings burnt by an average fire, from <span data-r="fires"></span> fires on a computer</caption>
-        <thead><tr><th scope="col">Which ten are protected</th><th scope="col">Burnt</th></tr></thead>
+        <caption>Buildings burnt by an average fire, from <span data-r="fires"></span> fires on a computer. On the windy day, fire jumps one metre further.</caption>
+        <thead><tr><th scope="col">Which ten are protected</th><th scope="col">Normal day</th><th scope="col">Windy day</th></tr></thead>
         <tbody>
-          <tr><th scope="row">None</th><td data-r="none"></td></tr>
-          <tr class="ours"><th scope="row">The ten this page picks</th><td data-r="ten"></td></tr>
-          <tr><th scope="row">Ten by the textbook method, called betweenness</th><td data-r="between"></td></tr>
-          <tr><th scope="row">Ten picked by chance</th><td data-r="chance"></td></tr>
-          <tr><th scope="row">The ten with the most close neighbours</th><td data-r="busy"></td></tr>
+          <tr><th scope="row">None</th><td data-r="none"></td><td data-r="jumpOne.0"></td></tr>
+          <tr class="ours"><th scope="row">The ten this page picks</th><td data-r="ten"></td><td data-r="jumpOne.1"></td></tr>
+          <tr><th scope="row">Ten picked for normal days only</th><td data-r="calm.0"></td><td data-r="calm.1"></td></tr>
+          <tr><th scope="row">Ten by the textbook method, called betweenness</th><td data-r="between"></td><td data-r="windy.0"></td></tr>
+          <tr><th scope="row">Ten picked by chance</th><td data-r="chance"></td><td data-r="windy.1"></td></tr>
+          <tr><th scope="row">The ten with the most close neighbours</th><td data-r="busy"></td><td data-r="windy.2"></td></tr>
         </tbody>
       </table>
       <p>With other fires, an average moves by about <span data-r="margin"></span>. Fires of 500 buildings or more happen <span data-r="huge.0"></span> times in 100 today, and <span data-r="huge.1"></span> times in 100 with the ten protected.</p>
+      <p>The page's ten also beat the other ways when things go wrong. If protection holds only half the time, an average fire burns <b data-r="half"></b> with them and <b data-r="halfOthers.0"></b> with the textbook method. If every gap on the map is up to a metre too long or too short, by chance, it burns <b data-r="wrong.1"></b> with them and <b data-r="wrongOthers.0"></b> with the textbook method.</p>
       <p><button id="again">Run the test again</button></p>
       <p id="testing" role="status"></p>
     </div>
     <div>
       <h3>How the ten are picked</h3>
-      <p>The page burns 800 practice fires. For every building it counts how many buildings would have been spared if that one had been protected. It picks the best one and counts again, until it has ten. Then it swaps each of the ten for a better one, for as long as that helps. There may still be a better ten that it did not find.</p>
+      <p>The page burns 800 practice fires. For every building it counts how many buildings would have been spared if that one had been protected. It picks the best one and counts again, until it has ten. Then it swaps each of the ten for a better one, for as long as that helps.</p>
+      <p>A list that is good on a normal day can fail in the wind. So the page does the swaps once more, on four kinds of day: a normal one, one where protection holds only half the time, and two where fire jumps half a metre or a whole metre further. There may still be a better ten that it did not find.</p>
       <p>The numbers in the table come from other fires, which it never saw while picking. The textbook method and the close neighbours got four tries each, and the table shows their best.</p>
       <h3>What protecting could mean</h3>
       <p>Fire guidance for shelters says that brick, concrete or gypsum board can separate buildings that stand too close, and that mud or lime plaster can coat a wall. It warns that this helps less against flying embers, or when several buildings burn at once, and that doors and windows stay weaker points. It also asks to keep the ways out clear, so never block a path that people need to escape. <a href="https://s3.eu-west-1.amazonaws.com/sheltercluster.org/public/docs/GSC-Fire-Risk-Reduction-Guidance.pdf">Global Shelter Cluster, 2023</a></p>
@@ -130,7 +134,7 @@
   <ul class="limits">
     <li>The test assumes open doors and windows, and nobody fighting the fire.</li>
     <li>In this test, a protected building never catches fire from a neighbour and never passes fire on. No real wall is that good. If protection holds only half the time, the average is <b data-r="half"></b>, not <b data-r="ten"></b>.</li>
-    <li>If wind makes fire jump half a metre further, <b data-r="jumpHalf.0"></b> becomes <b data-r="jumpHalf.1"></b>. At one metre further the ten hardly help: <b data-r="jumpOne.0"></b> becomes <b data-r="jumpOne.1"></b>.</li>
+    <li>If wind makes fire jump half a metre further, <b data-r="jumpHalf.0"></b> becomes <b data-r="jumpHalf.1"></b>. At one metre further, <b data-r="jumpOne.0"></b> becomes <b data-r="jumpOne.1"></b>. Both distances are assumptions, not measurements.</li>
     <li>The chance that fire crosses a gap comes from Cape Town. It was not checked for Kibera.</li>
     <li>Flying embers are left out. Here, fire never crosses a gap of more than four metres.</li>
     <li>The map is drawn from the air and can be wrong by about a metre. With every gap up to a metre too long or too short, by chance, <b data-r="wrong.0"></b> becomes <b data-r="wrong.1"></b>.</li>

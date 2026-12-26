@@ -43,20 +43,23 @@ const Test = (() => {
     check(JSON.stringify(found) === '[[0,1,1],[1,2,2]]', 'the gaps between four squares')
 
     const H = F.read(map), n = H.length, P = F.pairs(H, 5), near = F.neighbours(n, P)
-    const closer = m => F.neighbours(n, P, g => F.chance(Math.max(0, g - m)))
+    const further = [0, .5, 1].map(m => F.windy(n, P, m)), WIND = further[2] // on a windy day, fire jumps one metre further
     const mask = l => { const s = new Uint8Array(n); l.forEach(i => s[i] = 1); return s }
     const mean = (l, N = near) => F.many(n, N, mask(l), FIRES, NEW).mean
     const out = { buildings: n, fires: FIRES }
 
     yield 'Burning the map as it is today'
     out.none = mean([])
-    const list = yield* F.planSteps(n, P, TEN)
+    const calm = yield* F.planSteps(n, P, TEN, [], false), list = yield* F.planSteps(n, P, TEN, calm) // first picked for ordinary days only, then for all days
     check(list.length === TEN && new Set(list).size === TEN, 'ten different buildings')
     yield 'Checking the quick count against real fires'
-    const few = F.practice(near, 200), total = l => Math.round(F.many(n, near, mask(l), 200).mean * 200)
-    for (const l of [[], list.slice(0, 5), list.slice(0, 9)]) {
-      const { burnt, sum } = F.spared(n, few, mask(l)), next = list[l.length]
-      check(burnt === total(l) && burnt - sum[next] === total([...l, next]), `the quick count with ${l.length} protected`)
+    for (const often of [1, .5]) {
+      const few = F.practice(near, 200, often)
+      const total = l => { let t = 0; for (let f = 0; f < 200; f++) t += F.many(n, near, mask(l.filter(i => F.holds(f, i, often))), 1, f).mean; return t }
+      for (const l of [[], list.slice(0, 5), list.slice(0, 9)]) {
+        const { burnt, sum } = F.spared(n, few, mask(l)), next = list[l.length]
+        check(burnt === total(l) && burnt - sum[next] === total([...l, next]), `the quick count with ${l.length} protected, holding ${often * 100}% of the time`)
+      }
     }
     yield 'Burning it again with the ten protected'
     out.ten = mean(list); out.list = list; out.reach = 2.5 // metres: fire crosses a wider gap less than one time in five
@@ -78,30 +81,35 @@ const Test = (() => {
     out.huge = huge.map(x => x / FIRES * 100) // of 100 fires, how many burn 500 buildings or more
     out.margin = 1.96 * Math.sqrt((squares / FIRES - (sum / FIRES) ** 2) / FIRES) // how far the average moves when other fires are drawn
     yield 'Ten buildings picked by chance, five times'
-    const lucky = [1, 2, 3, 4, 5].map(s => { const r = F.dice(40 + s), x = new Set(); while (x.size < TEN) x.add(Math.floor(r() * n)); return mean([...x]) })
-    out.chance = lucky.reduce((a, b) => a + b) / 5
-    function* rival(name, pick) { // a rival gets four tries, with other limits for a close gap. The same practice fires show which try is best.
+    const lucky = [1, 2, 3, 4, 5].map(s => { const r = F.dice(40 + s), x = new Set(); while (x.size < TEN) x.add(Math.floor(r() * n)); return [...x] })
+    out.chance = lucky.reduce((a, l) => a + mean(l), 0) / 5
+    const days = F.allDays(n, P)
+    function* rival(name, pick) { // a rival gets four tries, with other limits for a close gap. The practice fires of all four kinds of day show which try is best.
       let best = null
       for (const reach of [2, 2.3, 2.6, 3]) {
         yield `${name}, gaps up to ${reach} metres`
-        const list = pick(F.joined(n, P, reach)), t = F.many(n, near, mask(list), F.PRACTICE).mean
+        const list = pick(F.joined(n, P, reach)), t = F.spared(n, days, mask(list)).burnt
         if (!best || t < best.t) best = { t, list }
       }
-      return mean(best.list)
+      return best.list
     }
-    out.busy = yield* rival('Ten buildings with the most close neighbours', links => [...links.keys()].sort((a, b) => links[b].length - links[a].length).slice(0, TEN))
-    out.between = yield* rival('The textbook method', links => between(links, TEN))
+    const busy = yield* rival('Ten buildings with the most close neighbours', links => [...links.keys()].sort((a, b) => links[b].length - links[a].length).slice(0, TEN))
+    const textbook = yield* rival('The textbook method', links => between(links, TEN)); out.busy = mean(busy); out.between = mean(textbook)
     yield 'What if protection holds only half the time?'
-    let t = 0
-    for (let f = NEW; f < NEW + FIRES; f++) t += F.many(n, near, mask(list.filter(i => F.luck(f + 5e6, i) < .5)), 1, f).mean
-    out.half = t / FIRES
+    const weak = l => { let t = 0; for (let f = NEW; f < NEW + FIRES; f++) t += F.many(n, near, mask(l.filter(i => F.holds(f, i, .5))), 1, f).mean; return t / FIRES }
+    // how a test ends for the ten of the textbook method, ten picked by chance (five times) and the ten with the most close neighbours
+    const others = test => [test(textbook), lucky.reduce((a, l) => a + test(l), 0) / 5, test(busy)]
+    out.half = weak(list); out.halfOthers = others(weak)
     yield 'What if the map is wrong by up to a metre?'
     const parts = [0, 1, 2, 3, 4] // five wrong maps: on each one, every gap is up to a metre longer or shorter, by chance
     const wrong = parts.map(k => F.neighbours(n, P.map(([i, j, g], e) => [i, j, Math.max(0, g + 2 * F.luck(k + 7e6, e) - 1)])))
-    out.wrong = [[], list].map(l => parts.reduce((t, k) => t + F.many(n, wrong[k], mask(l), FIRES / 5, NEW + k * FIRES / 5).mean / 5, 0))
+    const lost = l => parts.reduce((t, k) => t + F.many(n, wrong[k], mask(l), FIRES / 5, NEW + k * FIRES / 5).mean / 5, 0)
+    out.wrong = [lost([]), lost(list)]; out.wrongOthers = others(lost)
     yield 'What if fire jumps further?'
-    out.jumpHalf = [mean([], closer(.5)), mean(list, closer(.5))]
-    out.jumpOne = [mean([], closer(1)), mean(list, closer(1))]
+    out.jumpHalf = [mean([], further[1]), mean(list, further[1])]
+    out.jumpOne = [mean([], WIND), mean(list, WIND)]
+    out.calm = [mean(calm), mean(calm, WIND)] // the ten picked for ordinary days only: on an ordinary day and one metre further
+    out.windy = others(l => mean(l, WIND)) // one metre further
     for (const k in out) if (k !== 'list' && k !== 'reach') out[k] = Array.isArray(out[k]) ? out[k].map(Math.round) : Math.round(out[k])
     return out
   }

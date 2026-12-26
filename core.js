@@ -91,11 +91,16 @@ const Fire = (() => {
     }
     return out
   }
-  // Practice fires, used only to choose the ten. For each fire: the homes it reaches when nothing is protected (ids),
-  // and the homes that each of them passes it to: home v passes it to the homes to[from[v]] up to to[from[v + 1] - 1].
-  function practice(near, runs) {
+  // The same map on a windy day: fire jumps `jump` metres further
+  const windy = (n, P, jump) => neighbours(n, P, g => chance(Math.max(0, g - jump)))
+  // Does the protection of home i hold in this fire? `often` is how often it does, from 0 to 1.
+  const holds = (fire, i, often) => often === 1 || luck(fire + 5e6, i) < often
+  // Practice fires, used only to choose the ten: the fires `first`, `first + every` and so on, below `runs`.
+  // For each fire: the homes it reaches when nothing is protected (ids), the homes that each of them passes it to
+  // (home v passes it to the homes to[from[v]] up to to[from[v + 1] - 1]), and whether protection would hold in each of them (ok).
+  function practice(near, runs, often = 1, first = 0, every = 1) {
     const fires = []
-    for (let f = 0; f < runs; f++) {
+    for (let f = first; f < runs; f += every) {
       const ids = [Math.floor(luck(f, 1e9) * near.length)], place = new Map([[ids[0], 0]]), from = [0], to = []
       for (let v = 0; v < ids.length; v++) {
         for (const [j, c, e] of near[ids[v]]) if (luck(f, e) < c) {
@@ -104,27 +109,30 @@ const Fire = (() => {
         }
         from.push(to.length)
       }
-      fires.push([ids, from, to].map(x => Int32Array.from(x)))
+      fires.push([...[ids, from, to].map(x => Int32Array.from(x)), Uint8Array.from(ids, i => holds(f, i, often) ? 1 : 0)])
     }
     return fires
   }
+  // Four kinds of day: an ordinary one, one on which protection holds only half the time, and two on which fire jumps further
+  const PRACTICE = 800, DAYS = [{ jump: 0, often: 1 }, { jump: 0, often: .5 }, { jump: .5, often: 1 }, { jump: 1, often: 1 }]
+  const allDays = (n, P) => DAYS.flatMap(({ jump, often }, k) => practice(windy(n, P, jump), PRACTICE, often, k, DAYS.length))
   // For every home: how many homes would these fires spare if it were protected too? It spares itself, and every home that the fire
   // can only reach through it. One walk through each fire finds them all (Tarjan's method for cut points).
   function spared(n, fires, safe) {
     const sum = new Float64Array(n), [seen, low, size, behind, parent, at, path] = Array.from({ length: 7 }, () => new Int32Array(n))
     let burnt = 0, time, top
-    for (const [ids, from, to] of fires) {
-      if (safe[ids[0]]) { burnt++; continue } // only the protected home that it starts in
+    for (const [ids, from, to, ok] of fires) {
+      if (safe[ids[0]] && ok[0]) { burnt++; continue } // only the protected home that it starts in
       const enter = (v, u) => { path[top] = v; parent[v] = u; seen[v] = low[v] = time++; size[v] = 1; behind[v] = 0; at[v] = from[v] }
       seen.fill(-1, 0, ids.length); time = top = 0; enter(0, -1)
       while (top >= 0) {
         const v = path[top], u = parent[v]
         if (at[v] < from[v + 1]) {
           const w = to[at[v]++]
-          if (w === u || safe[ids[w]]) continue
+          if (w === u || safe[ids[w]] && ok[w]) continue
           if (seen[w] < 0) { top++; enter(w, v) } else if (seen[w] < low[v]) low[v] = seen[w]
         } else {
-          top--; sum[ids[v]] += v ? 1 + behind[v] : size[0] - 1
+          top--; if (ok[v]) sum[ids[v]] += v ? 1 + behind[v] : size[0] - 1
           if (u >= 0) { size[u] += size[v]; if (low[v] < low[u]) low[u] = low[v]; if (low[v] >= seen[u]) behind[u] += size[v] }
         }
       }
@@ -132,34 +140,43 @@ const Fire = (() => {
     }
     return { burnt, sum }
   }
-  // Which homes to protect. One at a time, the home that would spare the most others. Then each one is swapped for a better one, for as long as
-  // a swap spares at least one more home in an average fire. It can also start from a list that is already there.
+  // Which homes to protect. On ordinary days: one at a time, the home that would spare the most others. Then each one is swapped for a better
+  // one, for as long as a swap spares at least one more home in an average fire. Then the same swaps again on all four kinds of day, so that the
+  // list also holds when the wind blows. It can start from a list that is already there: then only the last part runs. Without `bad`, the last part is left out.
   // It works in steps, so that a page can stay alive while it runs. Each yield says what comes next.
-  const PRACTICE = 800
-  function* planSteps(n, P, count, start = []) {
+  function* planSteps(n, P, count, start = [], bad = true) {
     yield 'Lighting the practice fires'
-    const fires = practice(neighbours(n, P), PRACTICE), list = [...start], safe = new Uint8Array(n); list.forEach(i => safe[i] = 1)
+    const list = [...start], safe = new Uint8Array(n); list.forEach(i => safe[i] = 1)
     const best = sum => { let m = -1; for (let i = 0; i < n; i++) if (!safe[i] && (m < 0 || sum[i] > sum[m])) m = i; return m }
-    while (list.length < count) {
-      yield `Picking building ${list.length + 1} of ${count}`
-      const m = best(spared(n, fires, safe).sum); safe[m] = 1; list.push(m)
-    }
-    for (let round = 1, better = true; better; round++) {
-      better = false
-      for (let k = 0; k < count; k++) {
-        yield `Is there a better building ${k + 1}? Round ${round}`
-        safe[list[k]] = 0
-        const { sum } = spared(n, fires, safe), m = best(sum)
-        if (sum[m] >= sum[list[k]] + PRACTICE) { list[k] = m; better = true }
-        safe[list[k]] = 1
+    function* swap(fires, day) {
+      for (let round = 1, better = true; better; round++) {
+        better = false
+        for (let k = 0; k < count; k++) {
+          yield `Is there a better building ${k + 1}? ${day}, round ${round}`
+          safe[list[k]] = 0
+          const { sum } = spared(n, fires, safe), m = best(sum)
+          if (sum[m] >= sum[list[k]] + fires.length) { list[k] = m; better = true }
+          safe[list[k]] = 1
+        }
       }
     }
+    if (list.length < count) {
+      const fires = practice(neighbours(n, P), PRACTICE)
+      while (list.length < count) {
+        yield `Picking building ${list.length + 1} of ${count}`
+        const m = best(spared(n, fires, safe).sum); safe[m] = 1; list.push(m)
+      }
+      yield* swap(fires, 'Ordinary days')
+    }
+    if (!bad) return list
+    yield 'Lighting fires on windy days'
+    yield* swap(allDays(n, P), 'All days')
     return list
   }
   // One natural neighbourhood: the biggest group of homes joined by gaps of `near` metres or less
   function neighbourhood(H, near = 3) {
     return islands(joined(H.length, pairs(H), near), new Uint8Array(H.length), [...H.keys()]).sort((a, b) => b.length - a.length)[0].map(i => H[i])
   }
-  return { homes, read, pairs, chance, luck, dice, burn, neighbours, many, joined, islands, practice, spared, PRACTICE, planSteps, neighbourhood }
+  return { homes, read, pairs, chance, luck, dice, burn, neighbours, many, joined, islands, windy, holds, practice, allDays, spared, PRACTICE, planSteps, neighbourhood }
 })()
 if (typeof module !== 'undefined') module.exports = Fire
