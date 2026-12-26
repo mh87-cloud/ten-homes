@@ -45,7 +45,7 @@ To check the numbers, press "Run the test again" on the page. With Node, run `no
 
 1. The page measures the gap between the walls of every pair of neighbouring buildings.
 2. A fire starts in one building, picked by chance. The chance that it crosses a gap comes from a study: 97% at 1 metre, 52% at 2 metres and 5% at 3 metres.
-3. To pick the ten, the page burns 800 practice fires. For every building it counts how many buildings would have been spared if that one had been protected. It picks the best one and counts again, until it has ten. Then it swaps each of the ten for a better one, for as long as that helps.
+3. To pick the ten, the page burns 800 practice fires. It stores each fire as a network: which building would light which. Protecting a building spares every building that the fire can only reach through it. Tarjan's method for cut points finds all of those in one walk, so a single pass scores all 1,041 buildings at once. The test checks this quick count against fires that really burn on the map. The page picks the best one and counts again, until it has ten. Then it swaps each of the ten for a better one, for as long as that helps.
 4. A list that is good on a normal day can fail in the wind. So the page does the swaps once more, on four kinds of day: a normal one, one where protection holds only half the time, and two where fire jumps half a metre or a whole metre further.
 5. The results come from other fires, which were not used to pick the ten. Every choice of ten meets the same fires with the same luck. The textbook method and the close neighbours get four tries each, and the table shows their best.
 
