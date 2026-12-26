@@ -1,0 +1,76 @@
+# Ten Homes
+
+One building on fire can burn hundreds. This page finds ten to protect first.
+
+Try it: https://mh87-cloud.github.io/ten-homes/
+
+![The same test fire on two maps of one neighbourhood: 737 buildings burn today, and 467 with ten of them protected.](cover.png)
+
+In crowded settlements, buildings stand so close that fire moves from one to the next. There is rarely money to protect them all. Ten Homes takes the open map of a real neighbourhood in Kibera, Nairobi, and measures the gaps between 1,041 buildings. Then it finds ten to protect first, for example with brick or plaster on their walls. In its computer test, those ten cut the average fire from 534 buildings to 264.
+
+**This is an example, not advice. It compares choices. It does not predict fires.**
+
+## What you can do on the page
+
+- Burn the same fire on two maps: today, and with ten buildings protected.
+- Pick your own ten and see how they do against the page's ten and against ten picked by chance.
+- See why the page's ten work. They stand where the neighbourhood is narrow, so protecting them cuts it into pieces.
+- Print the ten on a map, with the gaps to check with a tape measure.
+- Type in the gaps you measured, and the page checks its ten again.
+
+## What the test showed
+
+How many buildings an average fire burns, from 2,500 fires on a computer:
+
+| Which ten are protected | Buildings burnt |
+|---|---|
+| None | 534 |
+| The ten this page picks | 264 |
+| Ten by the textbook method, called betweenness | 395 |
+| Ten picked by chance | 503 |
+| The ten with the most close neighbours | 519 |
+
+With other fires, an average moves by about 12. Fires of 500 buildings or more happen 68 times in 100 today, and 5 times in 100 with the ten protected.
+
+## Run it
+
+Open `index.html` in a browser. There is nothing to install, no server and no account. After the first visit, the live page also opens without internet.
+
+To check the numbers, press "Run the test again" on the page. With Node, run `node test.js`.
+
+## How it works
+
+1. The page measures the gap between the walls of every pair of neighbouring buildings.
+2. A fire starts in one building, picked by chance. The chance that it crosses a gap comes from a study: 97% at 1 metre, 52% at 2 metres and 5% at 3 metres.
+3. To pick the ten, the page burns 800 practice fires. For every building it counts how many buildings would have been spared if that one had been protected. It picks the best one and counts again, until it has ten. Then it swaps each of the ten for a better one, for as long as that helps.
+4. The results come from other fires, which were not used to pick the ten. Every choice of ten meets the same fires with the same luck. The textbook method and the close neighbours get four tries each, and the table shows their best.
+
+## Limits
+
+- The test assumes open doors and windows, and nobody fighting the fire.
+- In the test, a protected building never catches fire from a neighbour and never passes fire on. No real wall is that good. If protection holds only half the time, the average is 409, not 264.
+- If wind makes fire jump half a metre further, 874 becomes 436. At one metre further the ten hardly help: 1,021 becomes 928.
+- Flying embers are left out. In the test, fire never crosses a gap of more than 4 metres.
+- The map is drawn from the air and can be wrong by about a metre. With every gap up to a metre too long or too short, by chance, 605 becomes 274. The list still asks for a tape measure.
+- The map doesn't say which buildings are homes, what they are built of, or who lives there.
+- There may be a better ten that the page did not find.
+
+## Files
+
+| File | What is in it |
+|---|---|
+| `index.html`, `style.css`, `app.js` | The page |
+| `core.js` | The sums: gaps, fires, and how the ten are picked |
+| `test.js` | The test. `node test.js save` writes its numbers into `results.js` |
+| `results.js` | The numbers that the page shows |
+| `kibera.js` | The map: 1,041 buildings, corners rounded to 10 cm |
+| `make-map.js` | Makes `kibera.js` from an OpenStreetMap download |
+| `sw.js` | Keeps a copy of the page for use without internet |
+| `cover.png` | The picture at the top |
+
+## Sources
+
+- Map: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), as it stood on 26 December 2026. The map data in `kibera.js` is available under the Open Database License.
+- Chance that fire crosses a gap: Wang, Gibson, Beshir and Rush, [Fire Technology, 2021](https://doi.org/10.1007/s10694-020-01075-w).
+- Ways to protect a building: Global Shelter Cluster, [Fire Risk Reduction Guidance, 2023](https://s3.eu-west-1.amazonaws.com/sheltercluster.org/public/docs/GSC-Fire-Risk-Reduction-Guidance.pdf), and [Fire Safety Research Institute, 2026](https://fsri.org/research-update/kindling-flames-completes-informal-settlement-fire-experiments).
+- The fires in Imizamo Yethu, March 2017: [City of Cape Town](https://www.capetown.gov.za/media-and-news/out-of-the-ashes-comes-a-far-better-imizamo-yethu/).
