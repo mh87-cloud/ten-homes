@@ -81,7 +81,7 @@ function play(fire, note) {
   const end = Math.max(...fires.map(f => f[f.length - 1][1]))
   const show = t => { burning = fires.map(f => f.filter(x => x[1] <= t).map(x => x[0])); paintPair() }
   $('#said').textContent = ''
-  pair.forEach((m, k) => { m.average.innerHTML = `${wind ? 'Average on a windy day:' : 'An average test fire burns'} <b>${say(wind ? RESULTS.jumpOne[k] : [RESULTS.none, RESULTS.ten][k])}</b>.` })
+  pair.forEach((m, k) => { m.average.innerHTML = `${wind ? 'Windy-day average:' : 'An average test fire burns'} <b>${say(wind ? RESULTS.jumpOne[k] : [RESULTS.none, RESULTS.ten][k])}</b>.` })
   const out = () => {
     const [a, b] = fires.map(f => f.length)
     const both = `Today it burnt ${say(a)}. ` + (a === b ? 'The ten made no difference to this one. ' : `With the ten protected it burnt ${say(b)}. `)
