@@ -1,0 +1,133 @@
+/* Dusty ground, zinc roofs, one fire colour, one protected colour. The maps lie straight on the page, without frames. */
+:root {
+  --ground: #e0cfb8; --ink: #221c16; --soft: #54483a; --line: #b7a283;
+  --fire: #d8330a; --safe: #0b47a1;
+}
+* { box-sizing: border-box; margin: 0 }
+html { background: var(--ground); color: var(--ink); font: 18px/1.5 "Trebuchet MS", "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100% }
+main, header, footer { max-width: 1360px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 44px) }
+header { display: flex; justify-content: space-between; gap: 16px; padding-top: 14px }
+.name { font-weight: 700 }
+h1, h2, h3 { line-height: 1.12; text-wrap: balance }
+h1 { font-size: clamp(1.9rem, 4.2vw, 3.3rem); letter-spacing: -.02em }
+section > h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); letter-spacing: -.015em }
+h3 { font-size: 1.25rem }
+p, li { max-width: 68ch; text-wrap: pretty }
+a { color: var(--safe); text-underline-offset: 3px }
+section { padding: 14px 0 0 }
+section + section { margin-top: clamp(56px, 9vw, 110px) }
+section > * + * { margin-top: 16px }
+h3 + p, h3 + ul { margin-top: 6px }
+p + h3, ul + h3 { margin-top: 26px }
+
+button { font: inherit; font-weight: 700; color: var(--ink); background: none; border: 2px solid var(--ink); border-radius: 4px; padding: 9px 18px; min-height: 48px; cursor: pointer }
+button:hover:not(:disabled) { background: var(--ink); color: var(--ground) }
+button.hot { background: var(--fire); border-color: var(--fire); color: #fff; font-size: 1.2rem; padding: 12px 28px }
+button.hot:hover:not(:disabled) { background: #b32706; border-color: #b32706; color: #fff }
+button:disabled { color: var(--soft); border-color: var(--line); cursor: default }
+:focus-visible { outline: 4px solid var(--safe); outline-offset: 3px; border-radius: 2px }
+.skip { position: absolute; left: -9999px }
+.skip:focus { left: 16px; top: 8px; z-index: 5; background: var(--ground); padding: 8px 12px }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px }
+
+/* one fire, two maps */
+.lead { display: grid; grid-template-columns: 1fr auto; gap: 16px 40px; align-items: end }
+.lead p { margin-top: 6px }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(20px, 3vw, 44px) }
+.map { position: relative }
+canvas { display: block; width: 100%; height: auto }
+.credit { position: absolute; right: 0; bottom: 0; font-size: .72rem; line-height: 1.3; color: var(--ink); background: var(--ground); padding: 1px 4px }
+.pair .credit, #sheets .credit { left: 0; right: auto; top: 0; bottom: auto } /* the empty corner of this neighbourhood */
+figure h2 { font-size: 1.25rem }
+figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 20px; margin-top: 4px }
+.count b { font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 1; color: #b32706; font-variant-numeric: tabular-nums; letter-spacing: -.03em }
+.after { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 40px; min-height: 5em }
+#said { font-weight: 700; flex: 1 1 24em }
+#why .count b { color: var(--ink) }
+[hidden] { display: none !important }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(20px, 3vw, 44px) }
+
+/* your turn */
+.tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px }
+#picked { font-weight: 700 }
+.scroll { overflow: auto; max-height: 76vh }
+.slide { display: none }
+#pick { width: auto; max-width: none; margin: 0 auto; cursor: pointer; touch-action: pan-x pan-y }
+#pick:focus-visible { outline-offset: -4px }
+.bars { list-style: none; padding: 0; display: grid; gap: 10px }
+.bars li { display: grid; grid-template-columns: 11.5em 1fr; gap: 12px; align-items: center; max-width: none }
+.bars span { display: flex; align-items: center; gap: 10px; font-weight: 700; font-variant-numeric: tabular-nums }
+.bars i { height: 26px; background: var(--fire); flex: none; width: calc(var(--part) * (100% - 3.4em)) }
+#score > * + * { margin-top: 16px }
+
+/* the list */
+.care { font-weight: 700; border-left: 8px solid var(--safe); padding-left: 14px }
+.sheet > * + * { margin-top: 16px }
+.sheet + .sheet { margin-top: 28px }
+.homes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 30px clamp(20px, 3vw, 44px) }
+.homes li { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: start }
+.homes ol { list-style: none; padding: 0; font-size: .95rem }
+.homes ol li { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 18em }
+.homes h3 { font-size: 1.1rem }
+.paper { display: none }
+input { font: inherit; width: 8em; min-height: 44px; padding: 4px 10px; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 4px }
+.homes input { width: 4.6em; min-height: 38px }
+.homes ol li + li { margin-top: 4px }
+.cost { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center }
+#total { font-size: 1.4rem }
+#reworked { font-weight: 700 }
+
+/* how we know */
+table { border-collapse: collapse; width: 100% }
+caption { text-align: left; padding-bottom: 8px }
+th, td { text-align: left; font-weight: 400; padding: 9px 0; border-top: 1px solid var(--line); vertical-align: baseline }
+thead th { border: 0; color: var(--soft) }
+td, thead th:last-child { text-align: right; font-variant-numeric: tabular-nums }
+td { font-weight: 700; font-size: 1.25rem }
+.ours th { font-weight: 700; color: var(--safe) }
+.ours td { color: var(--safe) }
+#know .two p + p, #know table + p { margin-top: 14px }
+#know ul { padding-left: 1.2em }
+#know li + li { margin-top: 8px }
+footer { margin-top: 90px; padding-bottom: 40px }
+.noscript { padding: 20px }
+
+@media screen and (min-width: 1000px) { /* the ten in two columns, whatever sheet they are printed on */
+  #sheets { display: grid; grid-template-columns: 1fr 1fr; gap: 30px clamp(20px, 3vw, 44px) }
+  #sheets > :first-child { grid-column: 1 / -1 }
+  .cards, .cards .homes { display: contents }
+}
+
+@media (max-width: 760px) {
+  html { font-size: 17px }
+  .lead, .pair, .two { grid-template-columns: 1fr }
+  .lead button { width: 100% }
+  .pair { gap: 12px }
+  figcaption { margin-top: 0 }
+  .after { min-height: 7em }
+  .count b { font-size: 2.1rem }
+  .bars li { grid-template-columns: 1fr; gap: 2px }
+  .scroll { max-height: 56vh }
+  .slide { display: inline }
+  #yours .credit { position: static; display: block; text-align: right; margin-top: 4px }
+  .homes { grid-template-columns: 1fr }
+  .homes li { grid-template-columns: 112px 1fr; gap: 12px }
+  .homes input { width: 3.9em; padding: 4px 8px }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm }
+  html { background: #fff; font-size: 12pt }
+  header, footer, .screen, #fire, #yours, #why, #know, #list > h2 { display: none }
+  main { padding: 0; max-width: none }
+  section + section { margin: 0 }
+  .paper { display: block }
+  .sheet { break-after: page }
+  .sheet:last-child { break-after: auto }
+  .sheet + .sheet { margin-top: 0 }
+  .homes { grid-template-columns: 1fr; gap: 4mm }
+  .homes li { grid-template-columns: 42mm 1fr; break-inside: avoid }
+  .homes ol li { gap: 6mm; max-width: none; padding: .6mm 0 }
+  .homes ol li + li { margin-top: 0 }
+  .credit { background: #fff }
+}
