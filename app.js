@@ -202,7 +202,7 @@ const gapsOf = i => P.map(([a, b, g], pair) => [a === i ? b : b === i ? a : -1, 
 const letter = m => String.fromCharCode(97 + m)
 const onPaper = pair => `measured ${taped.get(pair) ?? '____________'} m`
 const CREDIT = '<p>Map: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>. An example, not advice.</p>'
-const CARE = "Every building here is still at risk. Protect first, with the family's agreement."
+const CARE = 'Every building here is still at risk. Protect first, with the agreement of the families who live there. Never block a path that people need to escape.'
 function sheets() {
   const line = (i, k, [j, g, pair], m) => `<li><label for="tape-${k}-${m}">${letter(m)}, ${side(i, j)}: ${g < .05 ? 'touching' : g.toFixed(1) + ' m'}</label>
     <span class="screen"><input id="tape-${k}-${m}" data-pair="${pair}" type="number" inputmode="decimal" min="0" step="0.1" value="${taped.get(pair) ?? ''}" aria-describedby="help"></span>
@@ -211,7 +211,7 @@ function sheets() {
     <div><h3>Building ${k + 1}</h3><ol>${gapsOf(i).map((gap, m) => line(i, k, gap, m)).join('')}</ol></div></li>`
   const cards = (from, to) => `<div class="sheet cards"><p class="care paper">${CARE}</p><ul class="homes">${listed.slice(from, to).map((i, k) => card(i, from + k)).join('')}</ul><div class="paper">${CREDIT}</div></div>`
   $('#sheets').innerHTML = `<div class="sheet"><h3 class="paper">Ten Homes: ten buildings to protect first</h3><p class="care">${CARE}</p>
-    <p>The ten work together, like a line of closed doors. The numbers are names, not an order.</p>
+    <p>The ten work together, like a fence. The numbers are names, not an order. Doors and windows stay the weak points of every building.</p>
     <div class="map"><canvas id="plan" class="screen" role="img" aria-label="Map with the ten buildings numbered"></canvas><canvas id="planPaper" class="paper"></canvas><a class="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div>
     <p id="help">For each building, measure the lettered gaps. The distance beside each letter is what the map says, up to three metres. <span class="screen">Type what the tape says, in metres, then work out the ten again.</span></p></div>${cards(0, 5)}${cards(5, 10)}`
 }

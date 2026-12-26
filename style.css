@@ -125,7 +125,7 @@ footer { margin-top: 90px; padding-bottom: 40px }
   .sheet { break-after: page }
   .sheet:last-child { break-after: auto }
   .sheet + .sheet { margin-top: 0 }
-  .homes { grid-template-columns: 1fr; gap: 4mm }
+  .homes { grid-template-columns: 1fr; gap: 2.6mm }
   .homes li { grid-template-columns: 42mm 1fr; break-inside: avoid }
   .homes ol li { gap: 6mm; max-width: none; padding: .6mm 0 }
   .homes ol li + li { margin-top: 0 }

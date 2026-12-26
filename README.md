@@ -4,7 +4,7 @@ One building on fire can burn hundreds. This page finds ten to protect first.
 
 Try it: https://mh87-cloud.github.io/ten-homes/
 
-![The same test fire on two maps of one neighbourhood: 737 buildings burn today, and 467 with ten of them protected.](cover.png)
+![One test fire on two maps of the same neighbourhood. An average fire burns 534 buildings today, and 264 with ten of them protected.](cover.png)
 
 In crowded settlements, buildings stand so close that fire moves from one to the next. There is rarely money to protect them all. Ten Homes takes the open map of a real neighbourhood in Kibera, Nairobi, and measures the gaps between 1,041 buildings. Then it finds ten to protect first, for example with brick or plaster on their walls. In its computer test, those ten cut the average fire from 534 buildings to 264.
 
@@ -50,10 +50,12 @@ To check the numbers, press "Run the test again" on the page. With Node, run `no
 - The test assumes open doors and windows, and nobody fighting the fire.
 - In the test, a protected building never catches fire from a neighbour and never passes fire on. No real wall is that good. If protection holds only half the time, the average is 409, not 264.
 - If wind makes fire jump half a metre further, 874 becomes 436. At one metre further the ten hardly help: 1,021 becomes 928.
+- The chance that fire crosses a gap comes from Cape Town. It was not checked for Kibera.
 - Flying embers are left out. In the test, fire never crosses a gap of more than 4 metres.
 - The map is drawn from the air and can be wrong by about a metre. With every gap up to a metre too long or too short, by chance, 605 becomes 274. The list still asks for a tape measure.
 - The map doesn't say which buildings are homes, what they are built of, or who lives there.
 - There may be a better ten that the page did not find.
+- Doors and windows stay the weak points of a protected building. Nobody should block a path that people need to escape.
 
 ## Files
 

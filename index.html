@@ -69,7 +69,7 @@
 
 <section id="why">
   <h2>Why these ten?</h2>
-  <p>Each shade is one piece of the neighbourhood: buildings joined by gaps of <span data-r="reach"></span> metres or less. Tiny pieces share the palest shade. Fire crosses a wider gap less than one time in five. The ten stand where the biggest piece is narrow, and cut it up. Fires of 500 buildings or more then happen <span data-r="huge.1"></span> times in 100, not <span data-r="huge.0"></span>.</p>
+  <p>Each shade is one piece of the neighbourhood: buildings joined by gaps of <span data-r="reach"></span> metres or less. Tiny pieces share the palest shade. Fire crosses a wider gap less than one time in five. The ten stand where the biggest piece is narrow, and cut it up. In the test, fires of 500 buildings or more then happen <span data-r="huge.1"></span> times in 100, not <span data-r="huge.0"></span>.</p>
   <div class="pair">
     <figure>
       <h3>Today</h3>
@@ -93,8 +93,8 @@
   <p id="reworked" class="screen" role="status"></p>
   <div class="screen">
     <h3>What would it cost?</h3>
-    <p>Ask a local builder what it costs to protect one building. Type it here in your own money.</p>
-    <p class="cost"><label for="cost">One building</label> <input id="cost" type="number" inputmode="decimal" min="0" step="any"> <b id="total" role="status"></b></p>
+    <p>Ask a local builder what it costs to protect one building. The ten are not the same size, so type an average, in your own money.</p>
+    <p class="cost"><label for="cost">One building, on average</label> <input id="cost" type="number" inputmode="decimal" min="0" step="any"> <b id="total" role="status"></b></p>
   </div>
 </section>
 
@@ -122,7 +122,7 @@
       <p>The page burns 800 practice fires. For every building it counts how many buildings would have been spared if that one had been protected. It picks the best one and counts again, until it has ten. Then it swaps each of the ten for a better one, for as long as that helps. There may still be a better ten that it did not find.</p>
       <p>The numbers in the table come from other fires, which it never saw while picking. The textbook method and the close neighbours got four tries each, and the table shows their best.</p>
       <h3>What protecting could mean</h3>
-      <p>Fire guidance for shelters says that brick, concrete or gypsum board can separate buildings that stand too close, and that mud or lime plaster can coat a wall. It warns that this helps less against flying embers, or when several buildings burn at once. <a href="https://s3.eu-west-1.amazonaws.com/sheltercluster.org/public/docs/GSC-Fire-Risk-Reduction-Guidance.pdf">Global Shelter Cluster, 2023</a></p>
+      <p>Fire guidance for shelters says that brick, concrete or gypsum board can separate buildings that stand too close, and that mud or lime plaster can coat a wall. It warns that this helps less against flying embers, or when several buildings burn at once, and that doors and windows stay weaker points. It also asks to keep the ways out clear, so never block a path that people need to escape. <a href="https://s3.eu-west-1.amazonaws.com/sheltercluster.org/public/docs/GSC-Fire-Risk-Reduction-Guidance.pdf">Global Shelter Cluster, 2023</a></p>
       <p>In full-size tests with walls and roofs that cannot burn, the main danger was flames from windows and doors. <a href="https://fsri.org/research-update/kindling-flames-completes-informal-settlement-fire-experiments">Fire Safety Research Institute, 2026</a></p>
     </div>
   </div>
@@ -131,6 +131,7 @@
     <li>The test assumes open doors and windows, and nobody fighting the fire.</li>
     <li>In this test, a protected building never catches fire from a neighbour and never passes fire on. No real wall is that good. If protection holds only half the time, the average is <b data-r="half"></b>, not <b data-r="ten"></b>.</li>
     <li>If wind makes fire jump half a metre further, <b data-r="jumpHalf.0"></b> becomes <b data-r="jumpHalf.1"></b>. At one metre further the ten hardly help: <b data-r="jumpOne.0"></b> becomes <b data-r="jumpOne.1"></b>.</li>
+    <li>The chance that fire crosses a gap comes from Cape Town. It was not checked for Kibera.</li>
     <li>Flying embers are left out. Here, fire never crosses a gap of more than four metres.</li>
     <li>The map is drawn from the air and can be wrong by about a metre. With every gap up to a metre too long or too short, by chance, <b data-r="wrong.0"></b> becomes <b data-r="wrong.1"></b>.</li>
     <li>The map doesn't say which buildings are homes, what they are built of, or who lives there.</li>
