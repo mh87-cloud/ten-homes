@@ -284,4 +284,5 @@ const paint = () => { paintPair(); paintPick(); paintWhy(); paintList() }
 let width = $('main').clientWidth
 new ResizeObserver(() => { if (width !== $('main').clientWidth) { width = $('main').clientWidth; paint() } }).observe($('main'))
 paint(); middle(cursor)
-if (location.protocol.startsWith('http') && navigator.serviceWorker) navigator.serviceWorker.register('sw.js')
+// The copy for use without internet. Some browsers don't allow it. The page works without it.
+if (location.protocol.startsWith('http') && navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {})
